@@ -1,7 +1,7 @@
 /* Nawyki i Talerz 4.8 – Elastyczne nawyki + licznik kalorii Talerz w jednej aplikacji */
 (function () {
 "use strict";
-var VER = "5.2";
+var VER = "5.3";
 var KEY = "nawyki-v3", OLD = "nawyki-v2", KEYS = "nawyki-v3-klucze";
 var CATS = NAW.CATS, LV = NAW.LV, ST = NAW.ST, ET = NAW.ET, PROV = NAW.PROV;
 
@@ -467,24 +467,27 @@ function plGuide() {
     h += '<div class="plcat" id="plc-' + c.id + '"><h3>' + c.ico + " " + esc(c.title) + '</h3><div class="note" style="margin:-2px 0 8px">' + esc(c.sum) + "</div>";
     dos.forEach(function (x) {
       var inP = plHas(x.id);
-      h += '<div class="card plhab' + (inP ? " inplan" : "") + '"><div>' + plBadges(x.p) + "</div><b>" + esc(x.t) + '</b><div class="plw"><b>Kiedy i jak długo:</b> ' + esc(x.w) + '</div><p class="plwhy">' + esc(x.y) + '</p><div class="note">Źródło: ' + esc(x.s) + '</div><button class="' + (inP ? "sec" : "pri") + ' plbtn" data-a="pladd" data-id="' + x.id + '">' + (inP ? "✓ W Twoim planie (dotknij, aby usunąć)" : "➕ Dodaj do mojego planu") + "</button></div>";
+      h += '<div class="card plhab' + (inP ? " inplan" : "") + '"><div class="plg1"><details' + (plQ ? " open" : "") + '><summary><b>' + esc(x.t) + '</b><small>' + esc(x.w) + '</small></summary><p class="plwhy">' + esc(x.y) + '</p><div>' + plBadges(x.p) + '</div><div class="note">Źródło: ' + esc(x.s) + '</div></details><button class="' + (inP ? "sec" : "pri") + ' plplus" data-a="pladd" data-id="' + x.id + '" aria-pressed="' + inP + '" aria-label="' + (inP ? "Usuń z planu: " : "Dodaj do planu: ") + esc(x.t) + '">' + (inP ? "✓" : "+") + "</button></div></div>";
     });
+    if (avs.length) h += '<div class="card wn plavoid"><b>Czego unikać</b>';
     avs.forEach(function (x) {
-      h += '<div class="card wn plavoid"><b>Czego unikać: ' + esc(x.t) + '</b><p class="plwhy">' + esc(x.y) + '</p><div class="plbetter"><b>Zamiast tego:</b> ' + esc(x.b) + "</div></div>";
+      h += '<details class="plavd"' + (plQ ? " open" : "") + '><summary>' + esc(x.t) + '</summary><p class="plwhy">' + esc(x.y) + '</p><div class="plbetter"><b>Zamiast tego:</b> ' + esc(x.b) + "</div></details>";
     });
+    if (avs.length) h += "</div>";
     h += "</div>";
   });
   return h || '<div class="card"><b>Nic nie pasuje do filtrów</b><p class="note">Zmień cel, kategorię lub szukane słowo – albo dotknij „Pokaż wszystko”.</p></div>';
 }
 function plan() {
   var P = PL(); if (!P.habits.length) return '<div class="card wn"><b>Brak danych planu</b><p class="note">Nie wczytał się plik plan.js. Odśwież aplikację (Więcej → Sprawdź aktualizację).</p></div>';
-  var h = '<div class="note" style="margin:-2px 0 10px">Wybierz nawyki z przewodnika, dodaj je do planu i odhaczaj w ciągu dnia. Każdy dzień zaczyna się od czystej listy, a zapis jest w telefonie i w kopii danych.</div>';
-  h += plFilters() + plKpi();
+  var h = '<div class="note" style="margin:-2px 0 10px">Dodaj nawyki z przewodnika przyciskiem + i odhaczaj. Każdy dzień zaczyna się od czystej listy.</div>';
+  h += plKpi();
   h += "<h3>Mój plan na dziś</h3>" + plList();
   h += '<div class="btns" style="margin:-4px 0 6px"><button class="sec sm" data-a="plnew">➕ Własny nawyk</button>' + (S.zp.items.length ? '<button class="sec sm dng" data-a="plclr">🗑 Wyczyść plan</button>' : "") + "</div>";
   h += "<h3>Naturalny rytm dnia</h3>" + plRhythm();
   h += '<h3 id="plguide">Co robić / Czego unikać</h3><div class="card"><input id="plq" data-nomic="1" type="search" placeholder="🔎 Szukaj: kawa, kolano, sen, woda, stres…" value="' + esc(plQ) + '">';
   h += '<div class="plfl" style="margin:8px 0 0"><span class="tag' + (plCat === "all" ? " on" : "") + '" data-a="plcat" data-id="all">Wszystkie</span>' + P.cats.map(function (c) { return '<span class="tag' + (plCat === c.id ? " on" : "") + '" data-a="plcat" data-id="' + c.id + '">' + c.ico + " " + esc(c.short) + "</span>"; }).join("") + '</div><button class="lnk" data-a="plall" style="margin-top:6px">Pokaż wszystko (wyczyść filtry)</button></div>';
+  h += '<div class="note" style="margin:0 0 6px">Cel:</div>' + plFilters();
   h += '<div id="plg">' + plGuide() + "</div>";
   h += '<div class="card wn"><b>Kiedy dopasować nawyki z lekarzem?</b><p class="note" style="font-size:13px;margin:6px 0 0">' + esc(P.safety) + "</p></div>";
   h += '<details class="card"><summary>Materiały źródłowe (kanał „Feynman o Ciele”)</summary><ul class="note" style="padding-left:18px;margin:8px 0 0">' + P.sources.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></details>";
@@ -501,14 +504,14 @@ function banners(k) {
   var h = "", hasData = Object.keys(S.l).length > 0;
   if (!hasData && !S.set.welc) h += '<div class="card hl"><b>👋 Witaj w wersji 3.0!</b><p class="note" style="font-size:13px">Masz wyniki ze starej wersji? W starej aplikacji wejdź w <b>Raport → 💾 Kopia JSON</b>, a potem tutaj wczytaj plik. Wszystkie nawyki, punkty, notatki i posty przejdą.</p><div class="btns"><button class="pri" data-a="imp">📥 Wczytaj kopię ze starej wersji</button><button class="sec" data-a="welc">Zaczynam od zera</button></div></div>';
   if (migrated && !S.set.migOk) h += '<div class="card hl"><b>✅ Dane z poprzedniej wersji zostały przeniesione.</b><div class="note">Zapisałem też ich kopię w pamięci telefonu.</div><div class="btns" style="margin-top:6px"><button class="sec sm" data-a="migok">OK</button></div></div>';
-  if (hasData && Date.now() - (S.bk || 0) > 7 * 864e5) h += '<div class="card wn"><b>💾 Czas na kopię zapasową</b><div class="note">' + (S.bk ? "Ostatnia: " + new Date(S.bk).toLocaleDateString("pl-PL") : "Nie zrobiłeś jeszcze kopii w tej wersji.") + ' Kopia chroni Twoje wyniki przy zmianie telefonu lub wyczyszczeniu przeglądarki.</div><div class="btns" style="margin-top:8px"><button class="pri sm" data-a="jx">💾 Zrób kopię</button><button class="sec sm" data-a="bklater">Przypomnij później</button></div></div>';
+  if (hasData && !ed && Date.now() - (S.bk || 0) > 7 * 864e5) h += '<div class="card wn kopas"><span>💾 ' + (S.bk ? "Ostatnia kopia: " + new Date(S.bk).toLocaleDateString("pl-PL") : "Nie ma jeszcze kopii danych") + '</span><button class="pri sm" data-a="jx">Zrób kopię</button><button class="sec sm" data-a="bklater" aria-label="Przypomnij później">Później</button></div>';
   if (!S.set.v4ok) h += '<div class="card hl"><b>✨ Nawyki i Talerz w jednej aplikacji</b><div class="note" style="margin:4px 0 8px">Nowa zakładka 🍽️ Jedzenie to Twój Talerz. Nawyki z ⚡ zaliczają się same z jedzenia: ' + Object.keys(S.lk || {}).map(function (id) { var y = H.find(function (z) { return z[0] === id; }); return y ? "„" + esc(y[2]) + "”" : ""; }).filter(Boolean).join(", ") + '. Progi zmienisz w „✏️ Edytuj nawyki”. Mentor widzi teraz też jedzenie, wodę, kroki i wagę.</div><button class="sec sm" data-a="v4ok">Rozumiem</button></div>';
   var dw = new Date().getDay(), lr = S.rev.length ? S.rev[S.rev.length - 1].ts : 0;
   if (off === 0 && (dw === 0 || dw === 1) && Date.now() - lr > 5 * 864e5 && Object.keys(S.l).length > 3) h += '<div class="card hl"><b>🧭 Czas na przegląd tygodnia</b><div class="note">Mentor podsumuje tydzień i wskaże, nad czym popracować.</div><div class="btns" style="margin-top:8px"><button class="pri sm" data-a="rev">📊 Zrób przegląd</button></div></div>';
   return h;
 }
 function diaryCard(k) {
-  var es = dEntries(k), lv = dLv(k), qs = dayQs(k), pa = S.pa[k] || { a: ["", "", ""] }, h = '<div class="card"><h3>📔 Wpis dnia <span class="badge">' + LV[lv] + '</span></h3>';
+  var es = dEntries(k), lv = dLv(k), qs = dayQs(k), pa = S.pa[k] || { a: ["", "", ""] }, h = '<div class="card" id="kat-pam"><h3>📔 Wpis dnia <span class="badge">' + LV[lv] + '</span></h3>';
   h += '<div class="tw"><textarea id="dn" data-f="n" data-k="' + k + '" placeholder="Jedno zdanie wystarczy (Mini). Co się dziś wydarzyło? Co czuję? Jaki pomysł się zrodził? Dodaj #tagi">' + esc(S.n[k] || "") + '</textarea>' + micBtn("dn") + '</div>';
   h += '<div class="btns" style="margin-top:8px"><button class="sec sm" data-a="newe" data-ty="note">➕ Osobny wpis</button><button class="sec sm" data-a="newe" data-ty="note" data-m="cam">📷 Zdjęcie</button><button class="sec sm" data-a="newe" data-ty="note" data-m="rec">🎙️ Nagranie</button></div>';
   if (es.length) h += '<div style="margin-top:6px">' + es.map(entryHtml).join("") + "</div>";
@@ -548,7 +551,7 @@ function focusCard() {
 }
 function cardV(i, l, k) {
   var list = H.filter(function (y) { return y[1] === i; }), done = list.filter(function (y) { return l[y[0]]; }).length;
-  var x = '<details class="card" data-col="c' + i + '"' + (S.set.col["c" + i] ? "" : " open") + '><summary>' + CATS[i][1] + " " + CATS[i][0] + ' <span class="note">' + done + "/" + list.length + "</span></summary>";
+  var x = '<details class="card" id="kat-' + i + '" data-col="c' + i + '"' + (S.set.col["c" + i] ? "" : " open") + '><summary>' + CATS[i][1] + " " + CATS[i][0] + ' <span class="note">' + done + "/" + list.length + "</span></summary>";
   list.forEach(function (y) {
     var v = l[y[0]] || 0, g = [y[3], y[4] && "Mini: " + y[4], y[5] && "Plus: " + y[5], y[6] && "Elita: " + y[6], y[7] && "⏰ " + y[7]].filter(Boolean).join(" · ");
     var s = hStreak(y[0]), nt = (S.hn[k] || {})[y[0]], au = autoTxt(k, y[0]), al = au && autoLv(k, y[0]);
@@ -585,16 +588,16 @@ function dzis() {
   h += '<div class="nav"><button class="sec" data-a="pd">‹</button><b data-a="today" style="cursor:pointer">' + lab + '</b><button class="sec" data-a="nd"' + (off === 0 ? " disabled" : "") + ">›</button></div>";
   h += banners(k);
   h += '<div class="card hero"><div class="ring"><svg width="88" height="88" viewBox="0 0 88 88"><circle cx="44" cy="44" r="37" fill="none" stroke="var(--ac2)" stroke-width="9"/><circle cx="44" cy="44" r="37" fill="none" stroke="var(--ac)" stroke-width="9" stroke-linecap="round" stroke-dasharray="232.5" stroke-dashoffset="' + (232.5 * (1 - p / 12)) + '"/></svg><b>' + p + '/12</b></div><div><div class="msg">' + stat(p) + '</div><div class="q">' + qf(qt()) + "</div></div></div>";
-  h += '<div class="chips">'; for (var i in CATS) h += '<div class="chip">' + CATS[i][1] + "<b>" + LV[c[i]] + "</b>" + CATS[i][0] + "</div>";
-  h += '<div class="chip">📔<b>' + LV[dLv(k)] + "</b>Pamiętnik</div></div>";
+  h += '<div class="chips">'; for (var i in CATS) h += '<button type="button" class="chip" data-a="dokat" data-id="' + i + '">' + CATS[i][1] + "<b>" + LV[c[i]] + "</b>" + CATS[i][0] + "</button>";
+  h += '<button type="button" class="chip" data-a="dokat" data-id="pam">📔<b>' + LV[dLv(k)] + "</b>Pamiętnik</button></div>";
   if (ed) { for (var j in CATS) h += cardEd(j); h += quotesEd(); h += '<div class="btns c" style="margin-bottom:12px"><button class="pri" data-a="ed">✓ Gotowe</button></div>'; return h; }
-  h += evCard(k);
-  h += foodCard(k);
-  h += diaryCard(k);
-  if (off === 0) h += focusCard();
   for (var m in CATS) h += cardV(m, l, k);
-  h += '<div class="btns c" style="margin-bottom:12px"><button class="sec" data-a="ed">✏️ Edytuj nawyki, przypomnienia i hasła</button></div>';
-  return h + '<div class="note">Dotknij nawyku, aby zmienić poziom: Mini (1 pkt) → Plus (2) → Elita (3). W każdej kategorii liczy się najwyższy poziom z dnia (maks. 12 pkt). 💬 – notatka do nawyku (np. dlaczego się nie udało), 🔥 – seria dni z rzędu.</div>';
+  h += '<div class="btns c" style="margin-bottom:12px"><button class="sec" data-a="ed">✏️ Edytuj nawyki</button></div>';
+  h += foodCard(k);
+  h += evCard(k);
+  if (off === 0) h += focusCard();
+  h += diaryCard(k);
+  return h + '<details class="card"><summary>❔ Jak to działa</summary><div class="note" style="margin-top:8px">Dotknij nawyku, aby zmienić poziom: Mini (1 pkt) → Plus (2) → Elita (3). W każdej kategorii liczy się najwyższy poziom z dnia (maks. 12 pkt). 💬 – notatka do nawyku (np. dlaczego się nie udało), 🔥 – seria dni z rzędu.</div></details>';
 }
 
 /* ---------- wpisy pamiętnika ---------- */
@@ -1695,7 +1698,7 @@ function csv() {
 /* ---------- USTAWIENIA ---------- */
 function keyBox(first) {
   return '<div class="card' + (first ? " hl" : "") + '"><b>🔑 ' + (first ? "Wklej klucz API" : "Dodaj kolejny klucz") + '</b><div class="note">Aplikacja sama rozpozna dostawcę, sprawdzi klucz i dobierze najlepszy model. Nic więcej nie trzeba ustawiać.</div>' +
-    '<div class="btns" style="flex-wrap:nowrap;margin-top:8px"><input id="newkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wklej tutaj klucz" style="flex:1"><button class="pri" data-a="ksave"' + (busy ? " disabled" : "") + '>Zapisz</button></div>' +
+    '<div class="btns" style="flex-wrap:nowrap;margin-top:8px"><input id="newkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wklej tutaj klucz" style="flex:1;min-width:0"><button class="pri" data-a="ksave"' + (busy ? " disabled" : "") + '>Zapisz</button></div>' +
     '<div class="btns" style="margin-top:8px"><button class="sec sm" data-a="kpaste"' + (busy ? " disabled" : "") + '>📋 Wklej ze schowka i zapisz</button></div>' + (busy ? '<div class="busy">⏳ ' + esc(busy) + "</div>" : "") + "</div>";
 }
 function keyHelp(open) {
@@ -2010,6 +2013,7 @@ document.addEventListener("click", function (ev) {
   if (a === "ovl") { if (ev.target === t) closeSheet(); return; }
   switch (a) {
     case "tab": closeSheet(true); go(id); break;
+    case "dokat": { var dk = $("kat-" + id); if (dk) { if (dk.tagName === "DETAILS") dk.open = true; dk.scrollIntoView({ behavior: "smooth", block: "start" }); } break; }
     case "plpr": plPrio = id; plRe(); break;
     case "plst": plStat = id; plRe(); break;
     case "plcat": plCat = id; plRe(); break;
@@ -2348,6 +2352,10 @@ var NAW_KOT = window.NAW_KOT = {
   bilans: function () { tzReset(); return evGaps(key(ago(0))); }, haslo: function () { return qt(); },
   mentor: function () { return hasAI(); }, zapytajMentora: function (t) { chatSend(t); },
   dostepne: function () { return !(locked && LK); },
+  wpis: function (n) { var k = key(ago(n || 0)), p = S.pa[k]; return [S.n[k] || ""].concat(dEntries(k).map(function (e) { return e.text || ""; }), p && p.a || []).map(function (x) { return x.trim(); }).filter(Boolean).join(" / "); },
+  dodajCel: function (n) { var g = { id: uid("g"), ts: Date.now(), name: n.slice(0, 80), due: "", pr: 0, note: "", hs: [] }; S.g.push(g); sv(); kotOdsw(); return function () { S.g = S.g.filter(function (x) { return x.id !== g.id; }); sv(); kotOdsw(); }; },
+  planUsun: function (id) { plRemove(id); sv(); kotOdsw(); },
+  motyw: function (v) { if (v) { S.set.theme = v; sv(); tzTheme(); render(); } return S.set.theme || "auto"; },
   idz: function (v) { if (v === "cel") { go("dzis"); wgSheet(); return; } if (v === "nowy") { go("dzis"); ed = true; render(); return; } ed = false; off = 0; go(v); }
 };
 function kotPokaz() { if (locked && LK && window.KOTEK) window.KOTEK.zamknij(); var w = $("kotw"); if (!w) return; w.hidden = !(tab === "dzis" && !ed && off === 0 || tab === "plan") || !!(locked && LK); var k = w.firstElementChild; if (!w.hidden && k && k.odswiez) k.odswiez(); }

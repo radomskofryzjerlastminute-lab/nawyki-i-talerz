@@ -1,6 +1,6 @@
 // Service worker aplikacji „Nawyki i Talerz”: działanie offline. Zapytania do API AI zawsze idą prosto do sieci.
 // Po każdej zmianie plików podbij numer wersji, żeby telefony pobrały nową wersję.
-const VERSION = 'nawyki-talerz-v5.2';
+const VERSION = 'nawyki-talerz-v5.3';
 const PREFIX = 'nawyki-talerz-';
 const SHELL = ['./', './index.html', './style.css', './data.js', './pamiec.js', './app.js', './asystent.js', './minutek-stoi.webp', './talerz.html', './ikony.js', './produkty.js', './skladniki.js', './plan.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.svg'];
 

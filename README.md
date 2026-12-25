@@ -1,4 +1,4 @@
-# Nawyki i Talerz 5.2
+# Nawyki i Talerz 5.3
 
 Elastyczne nawyki (Mini / Plus / Elita, pamiętnik, cele, projekty, mentor AI) i Talerz (licznik kalorii ze zdjęć, płyny, kroki, waga) w jednej aplikacji.
 
@@ -15,6 +15,12 @@ Elastyczne nawyki (Mini / Plus / Elita, pamiętnik, cele, projekty, mentor AI) i
 - **Postęp**: karta „Jedzenie – ostatnie 7 dni” (dni w limicie, cel płynów, warzywa, kroki, zmiana wagi).
 - **Wspólne klucze AI** (Gemini i Claude): klucz dodany w jednym miejscu działa w obu częściach.
 - **Kopia zapasowa** (Więcej → Kopie i dane) zawiera także dane Jedzenia.
+
+## Nowości w 5.3
+- **Minutek rozumie zwykłe zdania**: „jestem zmęczony”, „mam 10 minut”, „co wczoraj zrobiłem?”, „zrobiłem wszystko na Mini”, „odznacz ćwiczenia”, „w poniedziałek byłem na spacerze”, „co idzie najgorzej?”, „podsumuj miesiąc”, „dodaj cel…”, „pokaż pamiętnik”, „otwórz Postęp”, „ciemny wygląd”. Działa bez klucza AI.
+- **Dziś**: nawyki są zaraz pod punktami, a dotknięcie kategorii do niej przewija. Przypomnienie o kopii to jeden mały pasek.
+- **Plan**: przewodnik jest zwięzły. Dotknij nazwy, aby rozwinąć opis, a + dodaje do planu.
+- Dane bez zmian. Dla programisty: nowe odpowiedzi to tablica `WCZN` i funkcja `wczN()` w `asystent.js`.
 
 ## Nowości w 5.2: asystent Minutek 🐾
 - **Kotek na ekranie Dziś, w Planie i w Jedzeniu.** Można mówić, pisać albo dodać zdjęcie. Okno rozmowy jest jedno, wspólne dla całej aplikacji.
